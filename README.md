@@ -1,35 +1,42 @@
-# Agenda Digital Interactiva - Luis Flores
+# Agenda Digital Interactiva (V2.0) - Luis Santiago Flores Piña
 
-Este proyecto consiste en una aplicación de escritorio profesional para la gestión de tareas (To-Do List), desarrollada en Python utilizando la librería **Tkinter**. El sistema permite organizar actividades académicas por materia, descripción, prioridad y fecha de entrega.
+Este proyecto es una aplicación de escritorio profesional para la gestión de tareas (To-Do List), evolucionada en la **Semana 16** para integrar un sistema avanzado de **Manejo de Eventos** y una arquitectura de software más limpia (Clean Code).
 
 ## 📂 Arquitectura del Proyecto (Patrón por Capas)
-El código está estrictamente organizado para separar la lógica de negocio de la interfaz de usuario:
+El código sigue estrictamente la separación de responsabilidades para facilitar el mantenimiento y la escalabilidad:
 
 - **`modelos/tarea.py`**: Define la entidad `Tarea` con atributos privados (`__`), Getters y Setters (@property), asegurando el encapsulamiento.
-- **`servicios/tarea_servicio.py`**: Contiene la lógica de control, gestión de la lista de tareas y cambios de estado.
-- **`ui/app_tkinter.py`**: Gestiona toda la interfaz gráfica, estilos y captura de datos.
-- **`main.py`**: Punto de entrada que inicializa la aplicación.
+- **`servicios/tarea_servicio.py`**: Contiene la lógica de negocio, gestión de la lista de tareas y persistencia en memoria del estado del sistema.
+- **`ui/app_tkinter.py`**: Gestiona la interfaz gráfica. En esta versión, se refactorizó el constructor (`__init__`) para delegar la creación de widgets y eventos a métodos organizadores independientes.
+- **`main.py`**: Punto de entrada que inicializa la aplicación inyectando las dependencias necesarias.
+- **`__init__.py`**: Archivos presentes en cada carpeta para asegurar que el proyecto sea reconocido como un paquete de Python profesional.
 
-## 🛠️ Requisitos Técnicos Implementados
+## 🛠️ Mejoras Técnicas (Semana 16)
 
-### 1. Manejo de Eventos Avanzados
-Para mejorar la fluidez de la experiencia de usuario (UX), se implementaron los siguientes manejadores:
-* **Teclado (`<Return>`)**: Permite añadir tareas presionando la tecla Enter desde el campo de entrada.
-* **Ratón (`<Double-1>`)**: Permite marcar una tarea como completada instantáneamente haciendo doble clic sobre ella en la lista.
+### 1. Manejo de Eventos y Atajos de Teclado
+Para optimizar la experiencia de usuario (UX) y cumplir con los requisitos de interactividad, se implementaron los siguientes eventos mediante `.bind()`:
 
-### 2. Feedback Visual Dinámico
-La aplicación utiliza un sistema de colores tipo "semáforo" para identificar la urgencia:
-* **Rojo (Alta)**: Tareas urgentes.
-* **Amarillo (Media)**: Tareas importantes.
-* **Azul (Baja)**: Tareas de rutina.
-* **Verde (✔ [HECHO])**: Tareas finalizadas satisfactoriamente.
+| Acción | Atajo de Teclado | Tipo de Evento |
+| :--- | :--- | :--- |
+| **Añadir Tarea** | `Enter` (Return) | Ejecuta el registro desde cualquier campo. |
+| **Marcar Completada** | Tecla `C` o `c` | Cambia el estado de la tarea seleccionada. |
+| **Eliminar Tarea** | Tecla `Delete` | Elimina la tarea con cuadro de confirmación. |
+| **Cerrar App** | Tecla `Escape` | Finaliza la ejecución del programa de forma limpia. |
 
-### 3. Validaciones de Datos
-* **Prioridad**: Solo acepta los valores "Alta", "Media" o "Baja".
-* **Fecha**: Valida estrictamente el formato `AAAA-MM-DD` para evitar errores en la agenda.
+### 2. Buenas Prácticas de Programación (POO)
+* **Refactorización del Constructor**: Se eliminó la saturación de lógica en el `__init__`, moviendo la configuración a los métodos `_configurar_interfaz()` y `_configurar_eventos()`.
+* **Eliminación de Lambdas**: Se sustituyeron las funciones anónimas por referencias directas a métodos manejadores, mejorando la legibilidad y el rastreo de errores.
+* **Manejadores con Argumentos**: Los métodos de la UI ahora aceptan el parámetro opcional `event=None`, permitiendo que una misma función responda tanto a clics de botones como a pulsaciones de teclas.
 
-## 📦 Compilación (Ejecutable)
-El proyecto fue empaquetado utilizando **PyInstaller** como un archivo único e independiente:
+### 3. Feedback Visual e Interfaz
+* **Sistema de Colores**: Identificación visual por prioridad (Rojo: Alta, Amarillo: Media, Azul: Baja, Verde: Completada).
+* **Confirmación de Acción**: Implementación de `messagebox.askyesno` para prevenir eliminaciones accidentales.
 
+## 📦 Compilación y Ejecución
+Para ejecutar el código fuente:
 ```bash
-pyinstaller --clean --onefile --noconsole --name "TkMiApp" main.py
+python main.py
+
+Para generar el ejecutable independiente (vía PyInstaller):
+```bash
+ pyinstaller --clean --onefile --noconsole --name "TkMiApp" main.py
